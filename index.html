@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quantum Teleportation Simulator: Step-by-Step Circuit | Malcolm Low</title>
+<meta name="description" content="Free interactive quantum teleportation simulator. Pick any qubit state, step through the Bell pair, Alice's Bell measurement and Bob's X and Z corrections, and watch all 8 amplitudes and Bob's Bloch vector change.">
+<link rel="canonical" href="https://myhlow.github.io/quantum-teleportation-simulator/">
+<style>
+:root{--ink:#0f172a;--mut:#475569;--line:#e2e8f0;--bg:#f8fafc;--blue:#1e5c87;--navy:#1a2f45;--green:#117a65;--red:#c0392b;--purple:#6c3483;--gold:#b7950b}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--ink);line-height:1.55;background:#fff}
+header{background:var(--navy);color:#e8f4f8;padding:18px 16px}
+header h1{margin:0;font-size:1.3rem}
+header p{margin:4px 0 0;color:#aed6f1;font-size:.92rem}
+main{max-width:900px;margin:0 auto;padding:16px}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0 0 16px}
+h2{font-size:1.02rem;margin:0 0 10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button{font:inherit;cursor:pointer;border-radius:6px}
+.act{background:var(--blue);color:#fff;border:0;padding:8px 14px}
+.act:disabled{background:#94a3b8;cursor:default}
+.ghost{background:#fff;color:var(--blue);border:1px solid var(--blue);padding:6px 11px}
+.ghost.on{background:var(--blue);color:#fff}
+label.sm{font-size:.86rem;color:var(--mut)}
+input[type=range]{width:160px}
+/* circuit */
+.circ{display:grid;grid-template-columns:44px repeat(8,minmax(34px,1fr));align-items:center;overflow-x:auto;padding:4px 0}
+.wl{font-family:ui-monospace,Menlo,monospace;font-size:.85rem;color:var(--mut);height:44px;display:flex;align-items:center}
+.cell{position:relative;height:44px;display:flex;align-items:center;justify-content:center}
+.cell::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:#94a3b8;z-index:0}
+.cell.cw::before{background:transparent;border-top:2px dashed #94a3b8;height:0}
+.g{position:relative;z-index:2;min-width:30px;height:30px;padding:0 4px;border:2px solid var(--navy);background:#fff;border-radius:4px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem}
+.dot{position:relative;z-index:2;width:12px;height:12px;border-radius:50%;background:var(--navy)}
+.tg{position:relative;z-index:2;width:24px;height:24px;border-radius:50%;border:2px solid var(--navy);background:#fff;font-size:20px;line-height:18px;text-align:center;color:var(--navy)}
+.vl{position:absolute;left:50%;width:2px;margin-left:-1px;background:var(--navy);z-index:1}
+.vl.dn{top:50%;bottom:0}.vl.up{top:0;bottom:50%}.vl.full{top:0;bottom:0}
+.vl.cl{background:transparent;border-left:2px dashed var(--purple);width:0}
+.colhl{background:#fef9e7}
+.done .g,.done .tg{border-color:var(--green)}.done .dot{background:var(--green)}
+.cur .g,.cur .tg{border-color:var(--gold);box-shadow:0 0 0 3px #f9e79f}.cur .dot{background:var(--gold)}
+.stage{font-size:.72rem;color:var(--mut);text-align:center}
+/* amplitudes */
+.amps{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;align-items:end;height:150px;margin-top:6px}
+.bar{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.bar i{display:block;width:70%;border-radius:4px 4px 0 0;transition:height .35s,background .35s;min-height:1px}
+.lbl{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;font-family:ui-monospace,Menlo,monospace;font-size:.78rem;text-align:center;color:var(--mut)}
+.lbl span.dim{opacity:.35}
+.desc{background:#eaf4fb;border-left:4px solid #2980b9;padding:10px 14px;border-radius:0 6px 6px 0;font-size:.95rem;margin:10px 0 0}
+.mono{font-family:ui-monospace,Menlo,monospace;background:var(--navy);color:#e8f4f8;padding:10px 14px;border-radius:6px;overflow-x:auto;font-size:.86rem;white-space:pre;margin:10px 0 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+canvas{width:100%;max-width:300px;height:auto;display:block;margin:0 auto}
+.kv{font-variant-numeric:tabular-nums;font-size:.92rem}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.82rem;font-weight:600}
+.good{background:#e9f7ef;color:var(--green)}.mid{background:#fef9e7;color:#9a7d0a}.bad{background:#fdecea;color:var(--red)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;font-variant-numeric:tabular-nums}th{background:var(--bg)}
+footer{max-width:900px;margin:0 auto;padding:10px 16px 30px;color:var(--mut);font-size:.85rem}
+a{color:var(--blue)}
+.legend{font-size:.8rem;color:var(--mut);margin-top:6px}
+@media(max-width:640px){.two{grid-template-columns:1fr}.amps{height:120px}}
+</style>
+</head>
+<body>
+<header>
+<h1>Quantum Teleportation Simulator</h1>
+<p>Move an unknown qubit from Alice to Bob, one gate at a time, and see why it needs two classical bits.</p>
+</header>
+<main>
+<div class="card">
+<h2>1. Choose the state Alice will teleport</h2>
+<div class="row" id="presets"></div>
+<div class="row" style="margin-top:10px">
+<label class="sm">θ <input type="range" id="th" min="0" max="180" value="60"> <span id="thv"></span></label>
+<label class="sm">φ <input type="range" id="ph" min="0" max="359" value="45"> <span id="phv"></span></label>
+</div>
+<div class="kv" id="psi" style="margin-top:6px"></div>
+</div>
+
+<div class="card">
+<h2>2. Step through the circuit</h2>
+<div class="circ" id="circ"></div>
+<div class="row" style="margin-top:10px">
+<button class="ghost" id="bReset">Reset</button>
+<button class="ghost" id="bBack">Back</button>
+<button class="act" id="bNext">Next step</button>
+<button class="ghost" id="bAll">Run to end</button>
+</div>
+<div class="row" style="margin-top:8px" id="forceRow">
+<span class="sm" style="color:var(--mut);font-size:.86rem">Measurement outcome:</span>
+<button class="ghost on" data-f="r">random</button><button class="ghost" data-f="0">00</button><button class="ghost" data-f="1">01</button><button class="ghost" data-f="2">10</button><button class="ghost" data-f="3">11</button>
+</div>
+<div class="desc" id="desc"></div>
+</div>
+
+<div class="two">
+<div class="card">
+<h2>All 8 amplitudes |q0 q1 q2⟩</h2>
+<div class="amps" id="amps"></div>
+<div class="lbl" id="lbls"></div>
+<div class="legend">Number = probability; bars are scaled to the largest. Colour = phase: <span style="color:#1e5c87">■</span> positive real, <span style="color:#c0392b">■</span> negative real, other hues for complex phases. Faded labels were ruled out by Alice&#8217;s measurement.</div>
+</div>
+<div class="card">
+<h2>Bob&#8217;s qubit q2</h2>
+<canvas id="bloch" width="300" height="300" aria-label="Bloch sphere showing Bob's qubit"></canvas>
+<div class="kv" id="bob" style="margin-top:6px"></div>
+<div class="legend"><span style="color:#b7950b">●</span> target |ψ⟩ &nbsp; <span style="color:#117a65">●</span> Bob&#8217;s Bloch vector (shorter than 1 = mixed state)</div>
+</div>
+</div>
+
+<div class="card">
+<h2>3. Run many shots</h2>
+<p style="margin:0 0 8px">Teleport the same state 1,000 times. Alice&#8217;s outcomes are random, yet after Bob&#8217;s correction the fidelity is always 1. Without the two classical bits, Bob does no better than a coin flip.</p>
+<button class="act" id="bShots">Run 1,000 shots</button>
+<div id="shots" style="margin-top:10px"></div>
+</div>
+
+<div class="card">
+<h2>What is happening</h2>
+<p style="margin:0 0 8px">Alice and Bob first share a Bell pair (q1, q2). Alice entangles her message qubit q0 with her half of the pair, then performs a <strong>Bell measurement</strong>: a CNOT and a Hadamard followed by measuring q0 and q1. Each of the four outcomes is equally likely and leaves Bob holding |ψ⟩ with a known Pauli error. Two classical bits tell Bob which: X if m1 = 1, then Z if m0 = 1.</p>
+<p style="margin:0">Before the bits arrive, Bob&#8217;s qubit on its own is maximally mixed (its Bloch vector sits at the centre), so nothing travels faster than light. Alice&#8217;s q0 ends as a plain 0 or 1, so |ψ⟩ is moved, never copied. Full derivation and Qiskit code: <a href="https://malcolmlow.com/2026/06/24/quantum-teleportation-and-why-it-isnt-cloning/">Quantum Teleportation Circuit Explained with Qiskit</a>. More tools: <a href="https://malcolmlow.com/tools/">free interactive maths, ML and quantum tools</a>.</p>
+</div>
+</main>
+<footer>Built by <a href="https://malcolmlow.com/about/">Malcolm Low</a>. Runs entirely in your browser; nothing is uploaded.</footer>
+<script>
+const $=id=>document.getElementById(id);
+/* complex helpers */
+const C=(r,i=0)=>[r,i],add=(a,b)=>[a[0]+b[0],a[1]+b[1]],mul=(a,b)=>[a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]],sc=(a,s)=>[a[0]*s,a[1]*s],conj=a=>[a[0],-a[1]],ab2=a=>a[0]*a[0]+a[1]*a[1];
+const R=Math.SQRT1_2;
+const idx=(q0,q1,q2)=>q0*4+q1*2+q2, bit=(i,k)=>(i>>(2-k))&1;
+function H(s,k){const o=s.map(x=>x.slice());for(let i=0;i<8;i++)if(!bit(i,k)){const j=i|(1<<(2-k)),a=s[i],b=s[j];o[i]=sc(add(a,b),R);o[j]=sc(add(a,sc(b,-1)),R);}return o;}
+function X(s,k){const o=s.map(x=>x.slice());for(let i=0;i<8;i++){o[i^(1<<(2-k))]=s[i].slice();}return o;}
+function Z(s,k){return s.map((x,i)=>bit(i,k)?sc(x,-1):x.slice());}
+function CX(s,c,t){const o=s.map(x=>x.slice());for(let i=0;i<8;i++)if(bit(i,c))o[i^(1<<(2-t))]=s[i].slice();return o;}
+/* state & steps */
+let th=60,ph=45,step=0,force='r',outcome=null;
+const STEPS=[
+ {col:0,t:'Start',d:'q0 holds the unknown state |ψ⟩; q1 and q2 start in |0⟩. The state is |ψ⟩|0⟩|0⟩, so only |000⟩ and |100⟩ have amplitude.'},
+ {col:1,t:'H on q1',d:'A Hadamard puts q1 into (|0⟩ + |1⟩)/√2, the first half of building the Bell pair.'},
+ {col:2,t:'CNOT q1 → q2',d:'Now q1 and q2 share the Bell state |Φ+⟩ = (|00⟩ + |11⟩)/√2. In a real protocol Alice keeps q1 and Bob takes q2 far away. Note Bob\'s Bloch vector: it has shrunk to the centre.'},
+ {col:3,t:'CNOT q0 → q1',d:'Alice starts her Bell measurement: a CNOT from her message qubit onto her half of the pair. This entangles |ψ⟩ with the Bell pair.'},
+ {col:4,t:'H on q0',d:'The Hadamard finishes the Bell-basis change. Grouped by Alice\'s two qubits, each of the four branches now holds a Pauli-rotated copy of ψ on q2. Bob\'s qubit alone is still maximally mixed: no information has reached him.'},
+ {col:5,t:'Alice measures',d:''},
+ {col:6,t:'Bob applies X if m1 = 1',d:''},
+ {col:7,t:'Bob applies Z if m0 = 1',d:''}];
+function psi(){const t=th*Math.PI/180,p=ph*Math.PI/180;return [C(Math.cos(t/2)),[Math.sin(t/2)*Math.cos(p),Math.sin(t/2)*Math.sin(p)]];}
+function pickOutcome(s){if(force!=='r')return +force;const pr=[0,1,2,3].map(m=>ab2(s[idx(m>>1,m&1,0)])+ab2(s[idx(m>>1,m&1,1)]));let r=Math.random(),acc=0;for(let m=0;m<4;m++){acc+=pr[m];if(r<acc)return m;}return 3;}
+function measure(s,m){const m0=m>>1,m1=m&1;let o=s.map((x,i)=>(bit(i,0)===m0&&bit(i,1)===m1)?x.slice():C(0));const n=Math.sqrt(o.reduce((a,x)=>a+ab2(x),0))||1;return o.map(x=>sc(x,1/n));}
+function stateAt(n,m){const [a,b]=psi();let s=Array.from({length:8},()=>C(0));s[idx(0,0,0)]=a;s[idx(1,0,0)]=b;
+ if(n>=1)s=H(s,1);if(n>=2)s=CX(s,1,2);if(n>=3)s=CX(s,0,1);if(n>=4)s=H(s,0);
+ if(n>=5)s=measure(s,m);if(n>=6&&(m&1))s=X(s,2);if(n>=7&&(m>>1))s=Z(s,2);return s;}
+function bobRho(s){let r00=0,r11=0,r01=C(0);for(let q0=0;q0<2;q0++)for(let q1=0;q1<2;q1++){const a=s[idx(q0,q1,0)],b=s[idx(q0,q1,1)];r00+=ab2(a);r11+=ab2(b);r01=add(r01,mul(a,conj(b)));}
+ return {x:2*r01[0],y:-2*r01[1],z:r00-r11,r00,r11,r01};}
+function fid(rho){const [a,b]=psi();/* <psi|rho|psi> */return ab2(a)*rho.r00+ab2(b)*rho.r11+2*(mul(mul(conj(a),rho.r01),b)[0]);}
+/* circuit render */
+function buildCirc(){
+ const c=$('circ');c.innerHTML='';
+ const L=['q0','q1','q2'];
+ const G=[ // [col][row]
+  [{g:'ψ'},{g:'0'},{g:'0'}],[{},{g:'H'},{}],[{},{dot:1,vl:'dn'},{tg:1,vl:'up'}],[{dot:1,vl:'dn'},{tg:1,vl:'up'},{}],
+  [{g:'H'},{},{}],[{g:'M',vl:'cdn'},{g:'M',vl:'cdn2'},{}],[{cw:1},{cw:1,vl:'cldn'},{g:'X',vl:'clup'}],[{cw:1,vl:'cldn0'},{cw:1,vl:'clfull'},{g:'Z',vl:'clup'}]];
+ const head=document.createElement('div');head.className='wl';c.appendChild(head);
+ ['','','Bell pair','','Bell meas.','','Correction',''].forEach((t,i)=>{const d=document.createElement('div');d.className='stage';d.textContent=t;d.id='h'+i;c.appendChild(d);});
+ for(let r=0;r<3;r++){
+  const w=document.createElement('div');w.className='wl';w.textContent=L[r];c.appendChild(w);
+  for(let col=0;col<8;col++){
+   const x=G[col][r],d=document.createElement('div');d.className='cell'+((x.cw||(col>=6&&r<2))?' cw':'');d.dataset.col=col;
+   if(col===0){d.innerHTML=`<div class="g" style="border-style:${r?'dashed':'solid'}">${r?'|0⟩':'|ψ⟩'}</div>`;}
+   else{
+    if(x.g)d.innerHTML+=`<div class="g">${x.g}</div>`;
+    if(x.dot)d.innerHTML+='<div class="dot"></div>';
+    if(x.tg)d.innerHTML+='<div class="tg">+</div>';
+    if(x.vl==='dn')d.innerHTML+='<div class="vl dn"></div>';
+    if(x.vl==='up')d.innerHTML+='<div class="vl up"></div>';
+    if(x.vl==='cldn'||x.vl==='cldn0')d.innerHTML+='<div class="vl dn cl"></div>';
+    if(x.vl==='clfull')d.innerHTML+='<div class="vl full cl"></div>';
+    if(x.vl==='clup')d.innerHTML+='<div class="vl up cl"></div>';
+   }
+   c.appendChild(d);
+  }
+ }
+}
+function paintCirc(){document.querySelectorAll('#circ .cell').forEach(d=>{const col=+d.dataset.col;d.classList.toggle('done',col<STEPS[step].col);d.classList.toggle('cur',col===STEPS[step].col&&step>0);d.classList.toggle('colhl',col===STEPS[step].col&&step>0);});}
+/* amplitude bars */
+function phaseColor(a){const p=Math.atan2(a[1],a[0]);if(Math.abs(p)<1e-6)return '#1e5c87';if(Math.abs(Math.abs(p)-Math.PI)<1e-6)return '#c0392b';const h=((p*180/Math.PI)+360)%360;return `hsl(${(210+h)%360},55%,48%)`;}
+function fmtC(a){const r=Math.abs(a[0])<5e-4?0:a[0],i=Math.abs(a[1])<5e-4?0:a[1];if(!i)return r.toFixed(3);if(!r)return i.toFixed(3)+'i';return `${r.toFixed(3)}${i<0?'−':'+'}${Math.abs(i).toFixed(3)}i`;}
+function paintAmps(s){
+ const mx=Math.max(...s.map(ab2))||1;$('amps').innerHTML=s.map(a=>`<div class="bar" title="${fmtC(a)}"><span style="font-size:.7rem;color:#475569">${ab2(a)>1e-9?ab2(a).toFixed(2):''}</span><i style="height:${(ab2(a)/mx*85).toFixed(1)}%;background:${phaseColor(a)}"></i></div>`).join('');
+ $('lbls').innerHTML=s.map((a,i)=>`<span class="${step>=5&&ab2(a)<1e-12?'dim':''}">${bit(i,0)}${bit(i,1)}${bit(i,2)}</span>`).join('');
+}
+/* bloch */
+function drawBloch(rho){
+ const cv=$('bloch'),g=cv.getContext('2d'),W=cv.width,cx=W/2,cy=W/2,Rr=W*0.38;
+ g.clearRect(0,0,W,W);
+ const P=(x,y,z)=>{const az=-0.6,el=0.35;const x1=x*Math.cos(az)-y*Math.sin(az),y1=x*Math.sin(az)+y*Math.cos(az);return [cx+Rr*y1,cy-Rr*(z*Math.cos(el)-x1*Math.sin(el))];};
+ g.strokeStyle='#cbd5e1';g.lineWidth=1.2;g.beginPath();g.arc(cx,cy,Rr,0,7);g.stroke();
+ g.beginPath();for(let t=0;t<=64;t++){const a=t/64*2*Math.PI,[u,v]=P(Math.cos(a),Math.sin(a),0);t?g.lineTo(u,v):g.moveTo(u,v);}g.stroke();
+ g.fillStyle='#64748b';g.font='14px sans-serif';
+ const ax=[[0,0,1,'|0⟩'],[0,0,-1,'|1⟩'],[1,0,0,'x'],[0,1,0,'y']];
+ ax.forEach(([x,y,z,l])=>{const [u,v]=P(x,y,z),[o1,o2]=P(0,0,0);g.strokeStyle='#e2e8f0';g.beginPath();g.moveTo(o1,o2);g.lineTo(u,v);g.stroke();const [a,b]=P(x*1.16,y*1.16,z*1.16);g.fillText(l,a-8,b+5);});
+ const t=th*Math.PI/180,p=ph*Math.PI/180,tv=[Math.sin(t)*Math.cos(p),Math.sin(t)*Math.sin(p),Math.cos(t)];
+ const arrow=(v,col,w)=>{const [o1,o2]=P(0,0,0),[u,vv]=P(...v);g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(o1,o2);g.lineTo(u,vv);g.stroke();g.fillStyle=col;g.beginPath();g.arc(u,vv,w+3,0,7);g.fill();};
+ arrow(tv,'#d4ac0d',2);
+ const L=Math.hypot(rho.x,rho.y,rho.z);
+ if(L<1e-3){const [o1,o2]=P(0,0,0);g.fillStyle='#117a65';g.beginPath();g.arc(o1,o2,7,0,7);g.fill();}
+ else arrow([rho.x,rho.y,rho.z],'#117a65',3.5);
+}
+/* main render */
+function render(){
+ const s=stateAt(step,outcome);paintCirc();paintAmps(s);
+ const rho=bobRho(s),F=fid(rho),L=Math.hypot(rho.x,rho.y,rho.z);
+ drawBloch(rho);
+ let d=STEPS[step].d;
+ if(step===5)d=`Alice measures q0 and q1 and gets m0 m1 = <b>${outcome>>1}${outcome&1}</b> (each outcome has probability 1/4). The state collapses: q0 is now a plain ${outcome>>1}, so the original |ψ⟩ is gone from Alice's side. Bob holds ψ with ${['no error','an X error','a Z error','X and Z errors'][outcome]}, but he can't fix it until the two bits reach him by an ordinary classical channel.`;
+ if(step===6)d=(outcome&1)?'m1 = 1, so Bob applies X to q2, undoing the bit flip.':'m1 = 0, so Bob does nothing at this stage.';
+ if(step===7)d=((outcome>>1)?'m0 = 1, so Bob applies Z to q2, undoing the phase flip. ':'m0 = 0, so no Z is needed. ')+'Bob\'s qubit now equals |ψ⟩ exactly: fidelity 1. Teleportation complete, and no copy exists anywhere.';
+ $('desc').innerHTML=`<b>Step ${step} of 7: ${STEPS[step].t}.</b> ${d}`;
+ const v=F>0.9999?'good':F>0.6?'mid':'bad';
+ $('bob').innerHTML=`Bloch vector (${rho.x.toFixed(3)}, ${rho.y.toFixed(3)}, ${rho.z.toFixed(3)}), length ${L.toFixed(3)}<br>Fidelity with |ψ⟩: <span class="pill ${v}">${F.toFixed(3)}</span>${step>=2&&step<=4&&L<1e-3?' <span style="font-size:.85rem;color:#475569">maximally mixed</span>':''}`;
+ $('bBack').disabled=step===0;$('bNext').disabled=step===7;$('bNext').className=step===7?'act':'act';
+}
+function setPsiText(){const [a,b]=psi();$('thv').textContent=th+'°';$('phv').textContent=ph+'°';$('psi').innerHTML=`|ψ⟩ = <b>${fmtC(a)}</b> |0⟩ + <b>${fmtC(b)}</b> |1⟩ &nbsp; <span style="color:#475569">(P(0) = ${ab2(a).toFixed(3)})</span>`;}
+function next(){if(step===7)return;step++;if(step===5)outcome=pickOutcome(stateAt(4));render();}
+function back(){if(step===0)return;step--;if(step<5)outcome=null;render();}
+$('bNext').onclick=next;$('bBack').onclick=back;
+$('bReset').onclick=()=>{step=0;outcome=null;render();};
+$('bAll').onclick=()=>{while(step<7)next();};
+document.querySelectorAll('#forceRow button').forEach(b=>b.onclick=()=>{force=b.dataset.f;document.querySelectorAll('#forceRow button').forEach(x=>x.classList.toggle('on',x===b));if(step>=5){outcome=pickOutcome(stateAt(4));render();}});
+const PRE=[['|0⟩',0,0],['|1⟩',180,0],['|+⟩',90,0],['|−⟩',90,180],['|+i⟩',90,90],['random',-1,-1]];
+$('presets').innerHTML=PRE.map((p,i)=>`<button class="ghost" data-i="${i}">${p[0]}</button>`).join('');
+document.querySelectorAll('#presets button').forEach(b=>b.onclick=()=>{const p=PRE[+b.dataset.i];if(p[1]<0){th=Math.round(Math.acos(1-2*Math.random())*180/Math.PI);ph=Math.floor(Math.random()*360);}else{th=p[1];ph=p[2];}$('th').value=th;$('ph').value=ph;setPsiText();render();});
+$('th').oninput=e=>{th=+e.target.value;setPsiText();render();};
+$('ph').oninput=e=>{ph=+e.target.value;setPsiText();render();};
+$('bShots').onclick=()=>{
+ const base=stateAt(4),cnt=[0,0,0,0];let fNo=0,fYes=0;const N=1000,saved=force;force='r';
+ for(let k=0;k<N;k++){const m=pickOutcome(base);cnt[m]++;fNo+=fid(bobRho(stateAt(5,m)));fYes+=fid(bobRho(stateAt(7,m)));}
+ force=saved;
+ $('shots').innerHTML=`<div style="overflow-x:auto"><table><tr><th>Alice gets m0 m1</th><th>Count</th><th>Bob applies</th></tr>${['00','01','10','11'].map((l,i)=>`<tr><td>${l}</td><td>${cnt[i]}</td><td>${['nothing','X','Z','X then Z'][i]}</td></tr>`).join('')}</table></div>
+ <p style="margin:10px 0 0">Average fidelity with |ψ⟩ <b>without</b> the classical bits (Bob keeps whatever he has): <span class="pill ${fNo/N>0.9?'good':'mid'}">${(fNo/N).toFixed(3)}</span><br>Average fidelity <b>with</b> the bits and corrections: <span class="pill good">${(fYes/N).toFixed(3)}</span></p>
+ <p style="margin:6px 0 0;font-size:.88rem;color:#475569">Without the bits the expected fidelity is exactly 1/2 for every state: averaging over the four equally likely Pauli errors leaves Bob with no information about ψ. The small difference from 0.500 is shot noise.</p>`;
+};
+buildCirc();setPsiText();render();
+</script>
+</body>
+</html>
